@@ -1,0 +1,1641 @@
+<!DOCTYPE html>
+<html lang="ja" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- 検索エンジン避け設定（URLを知っている人限定公開用） -->
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="googlebot" content="noindex, nofollow" />
+  <title>Mt.YOUSEI | ピュア桜206 &amp; ココス桜 ナビ</title>
+
+  <!-- Google Fonts: Inter & Noto Sans JP -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    // Tailwind設定：クラスベースダークモード・フォント・カスタムアニメーション
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans JP', 'system-ui', 'sans-serif'],
+          },
+          boxShadow: {
+            soft: '0 4px 20px -2px rgba(15, 23, 42, 0.06), 0 2px 8px -2px rgba(15, 23, 42, 0.04)',
+          },
+          keyframes: {
+            shake: {
+              '0%, 100%': { transform: 'translateX(0)' },
+              '20%': { transform: 'translateX(-8px)' },
+              '40%': { transform: 'translateX(8px)' },
+              '60%': { transform: 'translateX(-6px)' },
+              '80%': { transform: 'translateX(6px)' },
+            }
+          },
+          animation: {
+            shake: 'shake 0.36s cubic-bezier(.36,.07,.19,.97) both',
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- 初期描画時のちらつき防止（テーマ適用） -->
+  <script>
+    (function () {
+      try {
+        const savedTheme = localStorage.getItem('mt_yousei_theme');
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+        }
+      } catch (e) {
+        // localStorage無効環境へのフォールバック
+      }
+    })();
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-300 min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white">
+
+  <!-- ========================================================= -->
+  <!-- 簡易ロック画面オーバーレイ（未認証時に表示）               -->
+  <!-- ========================================================= -->
+  <div
+    id="lock-screen"
+    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-100/95 dark:bg-slate-950/95 backdrop-blur-xl transition-opacity duration-300"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="lock-title"
+  >
+    <div id="lock-card" class="w-full max-w-sm bg-white dark:bg-slate-900 rounded-3xl p-7 sm:p-8 shadow-2xl border border-slate-200/80 dark:border-slate-800 space-y-6">
+      <!-- アイコン＆タイトル -->
+      <div class="text-center space-y-2.5">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-indigo-600 via-violet-600 to-sky-500 flex items-center justify-center shadow-lg shadow-indigo-500/25">
+          <svg class="w-8 h-8 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 19L9 7l4 6 3-4 5 10H3z" />
+          </svg>
+        </div>
+        <div>
+          <h1 id="lock-title" class="text-2xl font-extrabold tracking-tight bg-gradient-to-r from-indigo-600 to-sky-500 dark:from-indigo-400 dark:to-sky-400 bg-clip-text text-transparent">
+            Mt.YOUSEI
+          </h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400 font-medium mt-1">
+            ピュア桜206 &amp; ココス桜 ナビ
+          </p>
+        </div>
+      </div>
+
+      <!-- 合言葉入力フォーム -->
+      <form id="lock-form" class="space-y-4" autocomplete="off">
+        <div class="space-y-1.5">
+          <label for="passcode-input" class="block text-xs font-bold text-slate-600 dark:text-slate-300">
+            合言葉を入力してください
+          </label>
+          <div class="relative">
+            <input
+              id="passcode-input"
+              type="password"
+              inputmode="text"
+              placeholder="合言葉を入力..."
+              required
+              class="w-full px-4 py-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white placeholder-slate-400 text-center text-base font-bold tracking-widest focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
+            />
+          </div>
+          <!-- エラーメッセージ表示領域 -->
+          <p id="lock-error" class="hidden text-xs font-semibold text-rose-500 dark:text-rose-400 text-center pt-1">
+            合言葉が違います。もう一度お試しください。
+          </p>
+        </div>
+
+        <button
+          type="submit"
+          class="w-full py-3.5 px-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white font-bold text-sm shadow-md shadow-indigo-600/25 transition-all cursor-pointer flex items-center justify-center gap-2"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z" />
+          </svg>
+          <span>ロックを解除</span>
+        </button>
+      </form>
+
+      <p class="text-[11px] text-center text-slate-400 dark:text-slate-500 leading-relaxed">
+        一度解除すると、このブラウザでは次回から自動ログインされます。
+      </p>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- アプリ本体ラッパー（未認証時は非表示）                     -->
+  <!-- ========================================================= -->
+  <div id="app-shell" class="hidden flex-1 flex flex-col">
+
+    <!-- トースト通知エリア（alert()の代替） -->
+    <div id="toast-container" class="fixed bottom-4 right-4 left-4 sm:left-auto z-40 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ヘッダー -->
+    <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <!-- ブランドロゴ＆サブタイトル -->
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 via-violet-600 to-sky-500 flex items-center justify-center shadow-md shadow-indigo-500/20 shrink-0">
+                <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 19L9 7l4 6 3-4 5 10H3z" />
+                </svg>
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight bg-gradient-to-r from-indigo-600 to-sky-500 dark:from-indigo-400 dark:to-sky-400 bg-clip-text text-transparent">
+                    Mt.YOUSEI
+                  </h1>
+                  <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700 dark:bg-indigo-950/80 dark:text-indigo-300 border border-indigo-200/60 dark:border-indigo-800/60">
+                    つくば・桜
+                  </span>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-medium truncate">
+                  ピュア桜206 &amp; ココス桜 ナビ
+                </p>
+              </div>
+            </div>
+
+            <!-- モバイル用コントロール（テーマ切替・ロック） -->
+            <div class="flex md:hidden items-center gap-1.5 shrink-0">
+              <button
+                id="theme-toggle-mobile"
+                type="button"
+                aria-label="ダークモード切替"
+                class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors cursor-pointer"
+              >
+                <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+                </svg>
+                <svg class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                data-action="relock"
+                aria-label="ロックする"
+                title="ロック（再施錠）"
+                class="p-2.5 rounded-xl bg-slate-100 hover:bg-rose-50 dark:bg-slate-800 dark:hover:bg-rose-950/60 text-slate-500 hover:text-rose-600 dark:text-slate-400 dark:hover:text-rose-400 transition-colors cursor-pointer"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- 右側コントロール：現在時刻（JST）＋更新ボタン＋ダークモード＋ロック -->
+          <div class="flex items-center justify-between md:justify-end gap-2 pt-2 md:pt-0 border-t md:border-t-0 border-slate-100 dark:border-slate-800">
+            <!-- JST時計 -->
+            <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100/90 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/70">
+              <span class="relative flex h-2.5 w-2.5">
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+              </span>
+              <div class="text-xs sm:text-sm font-semibold tabular-nums text-slate-700 dark:text-slate-200">
+                <span id="jst-date" class="text-slate-500 dark:text-slate-400 mr-1.5 font-medium">--/--(--)</span>
+                <span id="jst-time">--:--:--</span>
+                <span class="text-[10px] font-bold text-slate-400 dark:text-slate-500 ml-1">JST</span>
+              </div>
+            </div>
+
+            <!-- 手動更新ボタン -->
+            <button
+              id="refresh-btn"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white shadow-sm shadow-indigo-600/20 transition-all cursor-pointer"
+            >
+              <svg id="refresh-icon" class="w-4 h-4 transition-transform duration-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              <span>更新</span>
+            </button>
+
+            <!-- PC用ダークモード切替ボタン -->
+            <button
+              id="theme-toggle-desktop"
+              type="button"
+              aria-label="ダークモード切替"
+              class="hidden md:inline-flex p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors cursor-pointer"
+            >
+              <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+              </svg>
+              <svg class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+              </svg>
+            </button>
+
+            <!-- PC用ロックボタン -->
+            <button
+              type="button"
+              data-action="relock"
+              aria-label="ロックする"
+              title="ロック（再施錠）"
+              class="hidden md:inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-rose-50 dark:bg-slate-800 dark:hover:bg-rose-950/60 text-slate-500 hover:text-rose-600 dark:text-slate-400 dark:hover:text-rose-400 text-xs font-semibold transition-colors cursor-pointer"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+              </svg>
+              <span>ロック</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- メインコンテンツ -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-8">
+
+      <!-- ========================================================= -->
+      <!-- セクション1：ピュア桜206の天気（つくば市桜エリア）          -->
+      <!-- ========================================================= -->
+      <section aria-labelledby="weather-heading" class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-sky-100 dark:bg-sky-900/50 text-sky-600 dark:text-sky-400 text-lg">
+              🌤️
+            </span>
+            <div>
+              <h2 id="weather-heading" class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
+                ピュア桜206の天気
+              </h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">
+                茨城県つくば市桜エリア（36.1135°N / 140.1145°E）
+              </p>
+            </div>
+          </div>
+          <span id="weather-updated-at" class="text-xs font-medium text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800/80 px-2.5 py-1 rounded-lg">
+            取得中...
+          </span>
+        </div>
+
+        <!-- APIフォールバック警告バナー（エラー時のみ表示） -->
+        <div id="weather-fallback-banner" class="hidden rounded-2xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/70 px-4 py-3 text-xs sm:text-sm text-amber-800 dark:text-amber-200 flex items-start gap-2.5">
+          <span class="text-base leading-none mt-0.5">⚠️</span>
+          <div>
+            <p class="font-bold">リアルタイム天気データの取得に失敗しました</p>
+            <p class="opacity-90 mt-0.5">現在、つくば市桜エリアの参考データ（フォールバック）を表示しています。しばらくしてから「更新」ボタンをお試しください。</p>
+          </div>
+        </div>
+
+        <!-- 現在の天気 ＋ 暮らし＆チャリ通アドバイス グリッド -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
+
+          <!-- 現在の天気カード -->
+          <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 shadow-soft border border-slate-200/70 dark:border-slate-800 flex flex-col justify-between gap-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div class="flex items-center gap-4">
+                <div id="current-weather-icon" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-sky-50 to-indigo-50 dark:from-slate-800 dark:to-slate-800/60 border border-slate-100 dark:border-slate-700/60 flex items-center justify-center text-4xl sm:text-5xl shadow-inner shrink-0">
+                  ⏳
+                </div>
+                <div>
+                  <div class="flex items-baseline gap-2">
+                    <span id="current-temp" class="text-4xl sm:text-5xl font-extrabold tracking-tight tabular-nums text-slate-900 dark:text-white">--°</span>
+                    <span class="text-sm font-semibold text-slate-500 dark:text-slate-400">C</span>
+                  </div>
+                  <p id="current-weather-text" class="text-base sm:text-lg font-bold text-slate-700 dark:text-slate-200 mt-0.5">
+                    読み込み中...
+                  </p>
+                </div>
+              </div>
+
+              <!-- 今日の最高・最低気温バッジ -->
+              <div class="flex sm:flex-col items-center sm:items-end gap-3 sm:gap-1.5 bg-slate-50 dark:bg-slate-800/60 px-4 py-2.5 rounded-2xl border border-slate-100 dark:border-slate-700/50">
+                <div class="text-xs font-medium text-slate-500 dark:text-slate-400">本日の気温レンジ</div>
+                <div class="flex items-center gap-3 text-sm sm:text-base font-bold tabular-nums">
+                  <span class="text-rose-500 dark:text-rose-400">最高 <span id="today-max-temp">--°</span></span>
+                  <span class="text-slate-300 dark:text-slate-600">/</span>
+                  <span class="text-sky-500 dark:text-sky-400">最低 <span id="today-min-temp">--°</span></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 詳細メトリクス（体感・湿度・風速・降水確率） -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/60 p-3.5 border border-slate-100 dark:border-slate-700/50">
+                <div class="text-xs font-medium text-slate-500 dark:text-slate-400 flex items-center gap-1">
+                  <span>🌡️</span> 体感温度
+                </div>
+                <div id="current-apparent" class="text-lg font-bold text-slate-800 dark:text-slate-100 mt-1 tabular-nums">--°C</div>
+              </div>
+              <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/60 p-3.5 border border-slate-100 dark:border-slate-700/50">
+                <div class="text-xs font-medium text-slate-500 dark:text-slate-400 flex items-center gap-1">
+                  <span>💧</span> 湿度
+                </div>
+                <div id="current-humidity" class="text-lg font-bold text-slate-800 dark:text-slate-100 mt-1 tabular-nums">--%</div>
+              </div>
+              <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/60 p-3.5 border border-slate-100 dark:border-slate-700/50">
+                <div class="text-xs font-medium text-slate-500 dark:text-slate-400 flex items-center gap-1">
+                  <span>💨</span> 風速
+                </div>
+                <div id="current-wind" class="text-lg font-bold text-slate-800 dark:text-slate-100 mt-1 tabular-nums">-- m/s</div>
+              </div>
+              <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/60 p-3.5 border border-slate-100 dark:border-slate-700/50">
+                <div class="text-xs font-medium text-slate-500 dark:text-slate-400 flex items-center gap-1">
+                  <span>☔</span> 降水確率
+                </div>
+                <div id="current-precip-prob" class="text-lg font-bold text-sky-600 dark:text-sky-400 mt-1 tabular-nums">--%</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ピュア桜206 暮らし＆チャリ通アドバイスボックス -->
+          <div class="lg:col-span-5 bg-gradient-to-br from-indigo-50 via-white to-sky-50 dark:from-indigo-950/40 dark:via-slate-900 dark:to-sky-950/30 rounded-3xl p-5 sm:p-6 shadow-soft border border-indigo-100 dark:border-indigo-900/50 flex flex-col justify-between gap-4">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-base font-bold text-indigo-950 dark:text-indigo-200 flex items-center gap-2">
+                <span class="text-xl">🚲</span>
+                ピュア桜206 暮らし＆チャリ通アドバイス
+              </h3>
+              <span id="advice-badge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-900/80 dark:text-indigo-300 shrink-0">
+                判定中
+              </span>
+            </div>
+
+            <div class="space-y-3 flex-1 flex flex-col justify-center">
+              <!-- チャリ通アドバイス -->
+              <div class="rounded-2xl bg-white/85 dark:bg-slate-900/80 p-3.5 border border-indigo-100/80 dark:border-slate-800">
+                <div class="text-xs font-bold text-indigo-600 dark:text-indigo-400 mb-1 flex items-center gap-1.5">
+                  <span>🚴‍♂️</span> チャリ通・キャンパス移動
+                </div>
+                <p id="bike-advice" class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                  天気データを解析しています...
+                </p>
+              </div>
+
+              <!-- 洗濯物アドバイス -->
+              <div class="rounded-2xl bg-white/85 dark:bg-slate-900/80 p-3.5 border border-sky-100/80 dark:border-slate-800">
+                <div class="text-xs font-bold text-sky-600 dark:text-sky-400 mb-1 flex items-center gap-1.5">
+                  <span>👕</span> 洗濯物・ベランダ外干し
+                </div>
+                <p id="laundry-advice" class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                  天気データを解析しています...
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 時間ごとの天気（今後12時間・横スクロール） -->
+        <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 shadow-soft border border-slate-200/70 dark:border-slate-800">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <span>🕒</span> 時間ごとの天気（今後12時間）
+            </h3>
+            <span class="text-xs text-slate-400 dark:text-slate-500">横にスクロールできます →</span>
+          </div>
+          <div id="hourly-forecast-container" class="flex gap-3 overflow-x-auto pb-2 snap-x snap-mandatory">
+            <div class="w-full py-6 text-center text-sm text-slate-400">読み込み中...</div>
+          </div>
+        </div>
+
+        <!-- 週間天気予報（7日間） -->
+        <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 shadow-soft border border-slate-200/70 dark:border-slate-800">
+          <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white flex items-center gap-2 mb-4">
+            <span>📅</span> 週間天気予報（7日間）
+          </h3>
+          <div id="daily-forecast-container" class="divide-y divide-slate-100 dark:divide-slate-800">
+            <div class="py-6 text-center text-sm text-slate-400">読み込み中...</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- セクション2：ココス テクノパーク桜店の混み具合              -->
+      <!-- ========================================================= -->
+      <section aria-labelledby="cocos-heading" class="space-y-4 pt-2">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-amber-100 dark:bg-amber-900/50 text-amber-600 dark:text-amber-400 text-lg">
+              🍽️
+            </span>
+            <div>
+              <h2 id="cocos-heading" class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
+                ココス テクノパーク桜店の混み具合
+              </h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">
+                時間帯別の混雑傾向モデル ＋ リアルタイム投票
+              </p>
+            </div>
+          </div>
+
+          <!-- Googleマップで確認ボタン -->
+          <a
+            href="https://www.google.com/maps/search/?api=1&query=ココス+テクノパーク桜店"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white shadow-sm shadow-emerald-600/20 transition-all"
+          >
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            <span>Googleマップで最新の混雑を確認</span>
+            <svg class="w-3.5 h-3.5 opacity-80" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+            </svg>
+          </a>
+        </div>
+
+        <!-- 現在の推定混雑度 ＋ 時間帯別グラフ グリッド -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
+
+          <!-- 現在の推定混雑度カード -->
+          <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 shadow-soft border border-slate-200/70 dark:border-slate-800 flex flex-col justify-between gap-5">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                  現在の推定混雑度
+                </span>
+                <span id="cocos-day-type-pill" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                  --ダイヤ
+                </span>
+              </div>
+
+              <!-- 4段階バッジ ＆ パーセンテージ -->
+              <div class="flex items-center justify-between gap-3">
+                <div id="cocos-status-badge" class="inline-flex items-center gap-2 px-4 py-2 rounded-2xl text-lg sm:text-xl font-extrabold">
+                  <span>--</span>
+                </div>
+                <div class="text-right">
+                  <div class="text-3xl sm:text-4xl font-extrabold tabular-nums text-slate-900 dark:text-white">
+                    <span id="cocos-percent">--</span><span class="text-lg font-bold text-slate-400">%</span>
+                  </div>
+                  <div id="cocos-blend-note" class="text-[11px] text-slate-400 dark:text-slate-500">
+                    時間帯モデル基準
+                  </div>
+                </div>
+              </div>
+
+              <!-- 混雑度ゲージ -->
+              <div class="mt-4">
+                <div class="w-full h-3.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden p-0.5">
+                  <div id="cocos-gauge-bar" class="h-full rounded-full transition-all duration-700 ease-out" style="width: 0%;"></div>
+                </div>
+                <div class="flex justify-between text-[10px] font-semibold text-slate-400 dark:text-slate-500 mt-1.5 px-0.5">
+                  <span>0% 空き</span>
+                  <span>50% 普通</span>
+                  <span>100% 満席</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 予想待ち時間 ＆ 電源・作業しやすさ目安 -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/60 p-3.5 border border-slate-100 dark:border-slate-700/50">
+                <div class="text-xs font-medium text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                  <span>⏱️</span> 予想待ち時間
+                </div>
+                <div id="cocos-wait-time" class="text-base sm:text-lg font-bold text-slate-800 dark:text-slate-100 mt-1">
+                  --
+                </div>
+              </div>
+              <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/60 p-3.5 border border-slate-100 dark:border-slate-700/50">
+                <div class="text-xs font-medium text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                  <span>💻</span> 電源・作業しやすさ
+                </div>
+                <div id="cocos-work-ease" class="text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100 mt-1">
+                  --
+                </div>
+              </div>
+            </div>
+
+            <!-- ひとこと状況コメント -->
+            <p id="cocos-status-desc" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/50 rounded-2xl px-4 py-3 border border-slate-100 dark:border-slate-800 leading-relaxed">
+              現在の時間帯の傾向を計算しています...
+            </p>
+          </div>
+
+          <!-- 時間帯別の混雑予想グラフ（棒グラフ） -->
+          <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 shadow-soft border border-slate-200/70 dark:border-slate-800 flex flex-col justify-between gap-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                  <span>📊</span> 時間帯別の混雑予想（7時〜24時）
+                </h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  バーをタップ/ホバーすると詳細を表示します
+                </p>
+              </div>
+
+              <!-- 平日・土日祝 切り替えタブ -->
+              <div class="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/60 dark:border-slate-700/60">
+                <button
+                  id="tab-weekday"
+                  type="button"
+                  class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer"
+                >
+                  平日
+                </button>
+                <button
+                  id="tab-weekend"
+                  type="button"
+                  class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer"
+                >
+                  土日祝
+                </button>
+              </div>
+            </div>
+
+            <!-- 選択中バーの詳細インスペクタ -->
+            <div id="chart-inspector" class="flex items-center justify-between text-xs bg-slate-50 dark:bg-slate-800/70 px-3.5 py-2 rounded-xl border border-slate-100 dark:border-slate-700/50">
+              <span id="inspector-time" class="font-bold text-slate-700 dark:text-slate-200">現在時刻の予測</span>
+              <span id="inspector-detail" class="font-semibold text-indigo-600 dark:text-indigo-400">--</span>
+            </div>
+
+            <!-- 棒グラフ本体 -->
+            <div class="pt-4 pb-1">
+              <div id="crowd-chart-bars" class="grid gap-1 sm:gap-1.5 items-end h-44 sm:h-48 px-1" style="grid-template-columns: repeat(18, minmax(0, 1fr));">
+                <!-- JSで18本（7時〜24時）のバーを動的生成 -->
+              </div>
+              <!-- X軸ラベル -->
+              <div class="grid gap-1 sm:gap-1.5 mt-2 px-1 text-[10px] font-semibold text-slate-400 dark:text-slate-500 text-center" style="grid-template-columns: repeat(18, minmax(0, 1fr));">
+                <span>7</span><span></span><span>9</span><span></span><span>11</span><span></span><span>13</span><span></span><span>15</span><span></span><span>17</span><span></span><span>19</span><span></span><span>21</span><span></span><span>23</span><span>24</span>
+              </div>
+            </div>
+
+            <!-- 凡例 -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400">
+              <div class="flex flex-wrap items-center gap-3">
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-400"></span> 空いてる</span>
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-amber-400"></span> やや混雑</span>
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-orange-500"></span> 混雑</span>
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500"></span> 激混み</span>
+              </div>
+              <span class="inline-flex items-center gap-1 font-bold text-indigo-600 dark:text-indigo-400">
+                <span class="w-2.5 h-2.5 rounded-full ring-2 ring-indigo-500 bg-indigo-500/30"></span> 現在時刻
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- リアルタイム投票（今の混み具合をシェア）＋ 直近ログ -->
+        <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 shadow-soft border border-slate-200/70 dark:border-slate-800">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- 左：投票ボタンエリア -->
+            <div class="lg:col-span-5 space-y-3.5">
+              <div>
+                <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                  <span>🙋‍♂️</span> 今の混み具合をシェア（リアルタイム投票）
+                </h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                  今ココスにいる・前を通ったときにワンタップで状況を記録できます。
+                </p>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2.5">
+                <button
+                  type="button"
+                  data-vote="empty"
+                  class="vote-btn flex flex-col items-center justify-center gap-1.5 py-3.5 px-2 rounded-2xl bg-emerald-50 hover:bg-emerald-100 active:scale-95 dark:bg-emerald-950/50 dark:hover:bg-emerald-900/60 border border-emerald-200 dark:border-emerald-800/70 text-emerald-700 dark:text-emerald-300 font-bold transition-all cursor-pointer"
+                >
+                  <span class="text-2xl">🟢</span>
+                  <span class="text-xs sm:text-sm">空いてる</span>
+                </button>
+
+                <button
+                  type="button"
+                  data-vote="normal"
+                  class="vote-btn flex flex-col items-center justify-center gap-1.5 py-3.5 px-2 rounded-2xl bg-amber-50 hover:bg-amber-100 active:scale-95 dark:bg-amber-950/50 dark:hover:bg-amber-900/60 border border-amber-200 dark:border-amber-800/70 text-amber-700 dark:text-amber-300 font-bold transition-all cursor-pointer"
+                >
+                  <span class="text-2xl">🟡</span>
+                  <span class="text-xs sm:text-sm">普通</span>
+                </button>
+
+                <button
+                  type="button"
+                  data-vote="crowded"
+                  class="vote-btn flex flex-col items-center justify-center gap-1.5 py-3.5 px-2 rounded-2xl bg-rose-50 hover:bg-rose-100 active:scale-95 dark:bg-rose-950/50 dark:hover:bg-rose-900/60 border border-rose-200 dark:border-rose-800/70 text-rose-700 dark:text-rose-300 font-bold transition-all cursor-pointer"
+                >
+                  <span class="text-2xl">🔴</span>
+                  <span class="text-xs sm:text-sm">混んでる</span>
+                </button>
+              </div>
+
+              <p class="text-[11px] text-slate-400 dark:text-slate-500">
+                ※ 投票はこのブラウザに保存され、直近60分以内の投稿は現在の推定混雑度にも反映されます。
+              </p>
+            </div>
+
+            <!-- 右：直近の報告ログ -->
+            <div class="lg:col-span-7 space-y-3">
+              <div class="flex items-center justify-between">
+                <h4 class="text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+                  <span>📝</span> 直近のリアルタイム報告ログ
+                </h4>
+                <span id="report-count-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
+                  0件
+                </span>
+              </div>
+
+              <div id="report-log-list" class="space-y-2 max-h-52 overflow-y-auto pr-1">
+                <!-- JSで報告ログを動的生成 -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- フッター -->
+    <footer class="mt-10 border-t border-slate-200/80 dark:border-slate-800/80 bg-white/60 dark:bg-slate-900/60">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
+        <div class="space-y-1">
+          <p class="text-sm font-bold text-slate-700 dark:text-slate-200">
+            Mt.YOUSEI — ピュア桜206 &amp; ココス桜 ナビ
+          </p>
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            天気データは Open-Meteo より取得しています。混雑度は時間帯モデルおよび投票による目安です。
+          </p>
+        </div>
+
+        <!-- フッター側にも小さく再施錠ボタンを配置 -->
+        <button
+          type="button"
+          data-action="relock"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-500 hover:text-rose-600 dark:text-slate-400 dark:hover:text-rose-400 bg-slate-100 hover:bg-rose-50 dark:bg-slate-800 dark:hover:bg-rose-950/60 transition-colors cursor-pointer shrink-0"
+        >
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+          <span>ロック（再施錠）</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- アプリケーションロジック -->
+  <script>
+    // =========================================================
+    // 合言葉（パスコード）設定
+    // =========================================================
+    const PASSCODE = "206"; // ← ここを好きな合言葉に変更できます
+
+    (function () {
+      'use strict';
+
+      // =========================================================
+      // 1. 定数・設定
+      // =========================================================
+      // つくば市桜エリア（緯度 36.1135, 経度 140.1145）
+      const OPEN_METEO_URL =
+        'https://api.open-meteo.com/v1/forecast?latitude=36.1135&longitude=140.1145&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m&hourly=temperature_2m,precipitation_probability,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTokyo';
+
+      const STORAGE_KEY_AUTH = 'mt_yousei_unlocked_v1';
+      const STORAGE_KEY_REPORTS = 'mt_yousei_cocos_reports_v1';
+      const STORAGE_KEY_THEME = 'mt_yousei_theme';
+
+      // 対象時間帯（7時〜24時）
+      const CHART_HOURS = [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24];
+
+      // ココス テクノパーク桜店 時間帯別混雑モデル（0〜100%）
+      const CROWD_MODEL_WEEKDAY = {
+        7: 18, 8: 22, 9: 25, 10: 28, 11: 48,
+        12: 78, 13: 75, 14: 45, 15: 25, 16: 22,
+        17: 34, 18: 68, 19: 84, 20: 80, 21: 66,
+        22: 58, 23: 50, 24: 38
+      };
+
+      const CROWD_MODEL_WEEKEND = {
+        7: 25, 8: 40, 9: 62, 10: 74, 11: 84,
+        12: 92, 13: 90, 14: 76, 15: 55, 16: 46,
+        17: 58, 18: 82, 19: 92, 20: 88, 21: 70,
+        22: 55, 23: 44, 24: 30
+      };
+
+      let selectedChartType = 'weekday';
+      let isAppInitialized = false;
+
+      // =========================================================
+      // 2. 簡易ロック画面（認証制御）
+      // =========================================================
+
+      /**
+       * 認証済みかどうかを確認する
+       */
+      function isUnlocked() {
+        try {
+          return localStorage.getItem(STORAGE_KEY_AUTH) === PASSCODE;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      /**
+       * ロック解除してメイン画面を表示する
+       */
+      function unlockApp(saveState = true) {
+        if (saveState) {
+          try {
+            localStorage.setItem(STORAGE_KEY_AUTH, PASSCODE);
+          } catch (e) {
+            // ignore
+          }
+        }
+
+        const lockScreen = document.getElementById('lock-screen');
+        const appShell = document.getElementById('app-shell');
+
+        if (lockScreen) lockScreen.classList.add('hidden');
+        if (appShell) appShell.classList.remove('hidden');
+
+        if (!isAppInitialized) {
+          isAppInitialized = true;
+          initMainApp();
+        } else {
+          // 再解除時は最新時刻・混雑度を即座に再描画
+          updateClock();
+          renderCurrentCrowd();
+          renderCrowdChart();
+          renderReportLogs();
+        }
+      }
+
+      /**
+       * 再施錠してロック画面へ戻す
+       */
+      function relockApp() {
+        try {
+          localStorage.removeItem(STORAGE_KEY_AUTH);
+        } catch (e) {
+          // ignore
+        }
+
+        const lockScreen = document.getElementById('lock-screen');
+        const appShell = document.getElementById('app-shell');
+        const input = document.getElementById('passcode-input');
+        const errorEl = document.getElementById('lock-error');
+
+        if (appShell) appShell.classList.add('hidden');
+        if (lockScreen) lockScreen.classList.remove('hidden');
+        if (errorEl) errorEl.classList.add('hidden');
+        if (input) {
+          input.value = '';
+          input.focus();
+        }
+      }
+
+      /**
+       * ロック画面のイベントをセットアップする
+       */
+      function initLockScreen() {
+        const form = document.getElementById('lock-form');
+        const input = document.getElementById('passcode-input');
+        const errorEl = document.getElementById('lock-error');
+        const lockCard = document.getElementById('lock-card');
+
+        if (isUnlocked()) {
+          unlockApp(false);
+          return;
+        }
+
+        // 未認証時は入力欄にフォーカス
+        if (input) {
+          setTimeout(() => input.focus(), 100);
+        }
+
+        form?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const entered = (input?.value || '').trim();
+
+          if (entered === PASSCODE) {
+            errorEl?.classList.add('hidden');
+            unlockApp(true);
+            showToast('ロックを解除しました', 'success');
+          } else {
+            // 間違い時のエラー表示＆振動アニメーション
+            errorEl?.classList.remove('hidden');
+            if (lockCard) {
+              lockCard.classList.remove('animate-shake');
+              void lockCard.offsetWidth; // リフローを強制してアニメーションを再トリガー
+              lockCard.classList.add('animate-shake');
+            }
+            if (input) {
+              input.value = '';
+              input.focus();
+            }
+          }
+        });
+      }
+
+      // =========================================================
+      // 3. ユーティリティ関数（JST時刻・トースト・WMOコード）
+      // =========================================================
+
+      /**
+       * 日本標準時（JST）の現在日時を取得する
+       */
+      function getJSTNow() {
+        const now = new Date();
+        const formatter = new Intl.DateTimeFormat('en-US', {
+          timeZone: 'Asia/Tokyo',
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit',
+          weekday: 'short',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: false
+        });
+        const parts = {};
+        formatter.formatToParts(now).forEach((p) => {
+          parts[p.type] = p.value;
+        });
+
+        const weekdayMap = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+        const weekdayJp = ['日', '月', '火', '水', '木', '金', '土'];
+        const dow = weekdayMap[parts.weekday] ?? 0;
+        let hour = parseInt(parts.hour, 10);
+        if (hour === 24) hour = 0;
+
+        return {
+          timestamp: now.getTime(),
+          year: parseInt(parts.year, 10),
+          month: parseInt(parts.month, 10),
+          day: parseInt(parts.day, 10),
+          hour,
+          minute: parseInt(parts.minute, 10),
+          second: parseInt(parts.second, 10),
+          dow,
+          dowJp: weekdayJp[dow],
+          isWeekend: dow === 0 || dow === 6,
+          isoHourPrefix: `${parts.year}-${parts.month}-${parts.day}T${String(hour).padStart(2, '0')}:00`
+        };
+      }
+
+      /**
+       * トースト通知を表示する（alert()不使用）
+       */
+      function showToast(message, type = 'info') {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+
+        const colors = {
+          info: 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900',
+          success: 'bg-emerald-600 text-white',
+          warning: 'bg-amber-600 text-white'
+        };
+
+        const toast = document.createElement('div');
+        toast.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-lg text-xs sm:text-sm font-semibold flex items-center gap-2 transition-all duration-300 translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+        toast.textContent = message;
+        container.appendChild(toast);
+
+        requestAnimationFrame(() => {
+          toast.classList.remove('translate-y-2', 'opacity-0');
+        });
+
+        setTimeout(() => {
+          toast.classList.add('translate-y-2', 'opacity-0');
+          setTimeout(() => toast.remove(), 300);
+        }, 2800);
+      }
+
+      /**
+       * WMO天気コードをアイコンと日本語テキストに変換する
+       */
+      function parseWmoCode(code) {
+        const c = Number(code);
+        if (c === 0) return { icon: '☀️', text: '快晴', isRain: false };
+        if (c === 1) return { icon: '🌤️', text: 'おおむね晴れ', isRain: false };
+        if (c === 2) return { icon: '⛅', text: '晴れ時々曇り', isRain: false };
+        if (c === 3) return { icon: '☁️', text: '曇り', isRain: false };
+        if (c === 45 || c === 48) return { icon: '🌫️', text: '霧', isRain: false };
+        if ([51, 53, 55].includes(c)) return { icon: '🌦️', text: '霧雨', isRain: true };
+        if ([56, 57].includes(c)) return { icon: '🌧️', text: '着氷性の霧雨', isRain: true };
+        if (c === 61) return { icon: '🌧️', text: '弱い雨', isRain: true };
+        if (c === 63) return { icon: '🌧️', text: '雨', isRain: true };
+        if (c === 65) return { icon: '⛈️', text: '強い雨', isRain: true };
+        if ([66, 67].includes(c)) return { icon: '🌧️', text: 'みぞれ・冷たい雨', isRain: true };
+        if ([71, 73, 75, 77].includes(c)) return { icon: '❄️', text: '雪', isRain: true };
+        if ([80, 81, 82].includes(c)) return { icon: '🌦️', text: 'にわか雨', isRain: true };
+        if ([85, 86].includes(c)) return { icon: '🌨️', text: 'にわか雪', isRain: true };
+        if ([95, 96, 99].includes(c)) return { icon: '⛈️', text: '雷雨', isRain: true };
+        return { icon: '🌤️', text: '不明', isRain: false };
+      }
+
+      /**
+       * 風速を km/h から m/s に変換する（小数第1位）
+       */
+      function kmhToMs(kmh) {
+        return Math.round((Number(kmh) / 3.6) * 10) / 10;
+      }
+
+      // =========================================================
+      // 4. ヘッダー時計 ＆ ダークモード切替
+      // =========================================================
+      function updateClock() {
+        const jst = getJSTNow();
+        const dateEl = document.getElementById('jst-date');
+        const timeEl = document.getElementById('jst-time');
+        if (dateEl) {
+          dateEl.textContent = `${jst.month}/${jst.day}(${jst.dowJp})`;
+        }
+        if (timeEl) {
+          const hh = String(jst.hour).padStart(2, '0');
+          const mm = String(jst.minute).padStart(2, '0');
+          const ss = String(jst.second).padStart(2, '0');
+          timeEl.textContent = `${hh}:${mm}:${ss}`;
+        }
+      }
+
+      function toggleDarkMode() {
+        const isDark = document.documentElement.classList.toggle('dark');
+        try {
+          localStorage.setItem(STORAGE_KEY_THEME, isDark ? 'dark' : 'light');
+        } catch (e) {
+          // ignore
+        }
+      }
+
+      // =========================================================
+      // 5. セクション1：ピュア桜206の天気（Open-Meteo API）
+      // =========================================================
+
+      /**
+       * API取得失敗時のフォールバックデータを生成する
+       */
+      function buildFallbackWeatherData() {
+        const jst = getJSTNow();
+        const hourlyTimes = [];
+        const hourlyTemp = [];
+        const hourlyPrecip = [];
+        const hourlyCode = [];
+        const hourlyWind = [];
+
+        const baseDate = new Date(jst.timestamp);
+        for (let i = 0; i < 24; i++) {
+          const d = new Date(baseDate.getTime() + i * 3600 * 1000);
+          const f = new Intl.DateTimeFormat('en-CA', {
+            timeZone: 'Asia/Tokyo',
+            year: 'numeric', month: '2-digit', day: '2-digit',
+            hour: '2-digit', hour12: false
+          });
+          const p = {};
+          f.formatToParts(d).forEach((x) => { p[x.type] = x.value; });
+          const hr = p.hour === '24' ? '00' : p.hour;
+          hourlyTimes.push(`${p.year}-${p.month}-${p.day}T${hr}:00`);
+          hourlyTemp.push(Math.round((12 + Math.sin((parseInt(hr, 10) - 9) / 3.8) * 5) * 10) / 10);
+          hourlyPrecip.push(i % 4 === 0 ? 20 : 10);
+          hourlyCode.push(i % 3 === 0 ? 2 : 1);
+          hourlyWind.push(14.4);
+        }
+
+        const dailyTimes = [];
+        const dailyCode = [1, 2, 3, 61, 1, 0, 2];
+        const dailyMax = [16.5, 15.2, 14.0, 11.8, 15.6, 17.1, 16.0];
+        const dailyMin = [6.2, 5.8, 7.1, 6.4, 4.9, 5.5, 6.8];
+        const dailyPrecip = [10, 20, 30, 80, 10, 0, 20];
+
+        for (let dIdx = 0; dIdx < 7; dIdx++) {
+          const d = new Date(baseDate.getTime() + dIdx * 86400 * 1000);
+          const f = new Intl.DateTimeFormat('en-CA', {
+            timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit'
+          });
+          dailyTimes.push(f.format(d));
+        }
+
+        return {
+          current: {
+            temperature_2m: 13.4,
+            relative_humidity_2m: 56,
+            apparent_temperature: 11.8,
+            precipitation: 0,
+            weather_code: 1,
+            wind_speed_10m: 15.1
+          },
+          hourly: {
+            time: hourlyTimes,
+            temperature_2m: hourlyTemp,
+            precipitation_probability: hourlyPrecip,
+            weather_code: hourlyCode,
+            wind_speed_10m: hourlyWind
+          },
+          daily: {
+            time: dailyTimes,
+            weather_code: dailyCode,
+            temperature_2m_max: dailyMax,
+            temperature_2m_min: dailyMin,
+            precipitation_probability_max: dailyPrecip
+          }
+        };
+      }
+
+      /**
+       * ピュア桜206 暮らし＆チャリ通アドバイスを生成・描画する
+       */
+      function renderTsukubaAdvice(temp, windMs, precipProb, weatherInfo) {
+        const bikeEl = document.getElementById('bike-advice');
+        const laundryEl = document.getElementById('laundry-advice');
+        const badgeEl = document.getElementById('advice-badge');
+
+        const bikeTips = [];
+        let severity = '快適';
+
+        if (weatherInfo.isRain || precipProb >= 50) {
+          bikeTips.push('雨が降っているか降る可能性が高いです。カッパ（レインコート）を用意するか、つくバス・徒歩への切り替えが安心です。');
+          severity = '雨対策必須';
+        } else if (precipProb >= 30) {
+          bikeTips.push('にわか雨の可能性があります。折りたたみ傘をリュックに入れておくと安心です。');
+          severity = '傘があると安心';
+        }
+
+        if (windMs >= 7.0) {
+          bikeTips.push(`風速 ${windMs}m/s の強風（筑波おろしレベル）！ペダルがかなり重くハンドルも取られやすいので、余裕を持って出発しましょう。`);
+          severity = '強風注意';
+        } else if (windMs >= 4.5) {
+          bikeTips.push(`やや風が強め（${windMs}m/s）です。天久保・春日方面への向かい風に注意し、風を通しにくい上着がおすすめです。`);
+          if (severity === '快適') severity = '風やや強め';
+        }
+
+        if (temp <= 8) {
+          bikeTips.push(`気温 ${temp}°C と冷え込んでいます。自転車は体感温度が一気に下がるので、手袋・マフラー・防寒アウターが必須です。`);
+          if (severity === '快適') severity = '防寒必須';
+        } else if (temp <= 15) {
+          bikeTips.push(`少し肌寒い気温（${temp}°C）です。パーカーやライトアウターを羽織るとちょうど良いでしょう。`);
+        } else if (temp >= 28) {
+          bikeTips.push(`気温 ${temp}°C の暑さです。水分補給を忘れずに、日差し対策をしてペダルを漕ぎましょう。`);
+          if (severity === '快適') severity = '暑さ注意';
+        }
+
+        if (bikeTips.length === 0) {
+          bikeTips.push(`気温 ${temp}°C・風速 ${windMs}m/s と穏やかで絶好のチャリ通日和です！桜からキャンパスまで気持ちよく移動できます。`);
+        }
+
+        let laundryTip = '';
+        if (weatherInfo.isRain || precipProb >= 50) {
+          laundryTip = '降水リスクが高いため、今日は部屋干し・浴室乾燥がおすすめです。外に干している場合は早めに取り込みましょう。';
+        } else if (windMs >= 6.0) {
+          laundryTip = `乾きやすいものの風が強め（${windMs}m/s）です。外干しする際は洗濯バサミでしっかり固定してください。`;
+        } else if (precipProb >= 30) {
+          laundryTip = '外干しできますが、雲行きが変わりやすい予報です。夕方まで帰れない場合は部屋干しが安全です。';
+        } else if (temp <= 10) {
+          laundryTip = '晴れていれば外干しOKですが、気温が低く乾きにくい時間帯です。厚手の服は早めに干して午後の日差しを活用しましょう。';
+        } else {
+          laundryTip = '絶好の洗濯日和！ピュア桜206のベランダで気持ちよく外干しできます。シーツや大物洗いにもおすすめです。';
+        }
+
+        if (bikeEl) bikeEl.textContent = bikeTips.join(' ');
+        if (laundryEl) laundryEl.textContent = laundryTip;
+        if (badgeEl) badgeEl.textContent = severity;
+      }
+
+      /**
+       * 天気データを画面に描画する
+       */
+      function renderWeather(data, isFallback) {
+        const banner = document.getElementById('weather-fallback-banner');
+        if (banner) {
+          banner.classList.toggle('hidden', !isFallback);
+        }
+
+        const current = data.current;
+        const hourly = data.hourly;
+        const daily = data.daily;
+        const jst = getJSTNow();
+
+        let currentHourIdx = hourly.time.findIndex((t) => t === jst.isoHourPrefix);
+        if (currentHourIdx === -1) currentHourIdx = 0;
+
+        const weatherInfo = parseWmoCode(current.weather_code);
+        const temp = Math.round(current.temperature_2m * 10) / 10;
+        const apparent = Math.round(current.apparent_temperature * 10) / 10;
+        const humidity = Math.round(current.relative_humidity_2m);
+        const windMs = kmhToMs(current.wind_speed_10m);
+        const precipProb = hourly.precipitation_probability?.[currentHourIdx] ?? 0;
+
+        document.getElementById('current-weather-icon').textContent = weatherInfo.icon;
+        document.getElementById('current-temp').textContent = `${temp}°`;
+        document.getElementById('current-weather-text').textContent = weatherInfo.text;
+        document.getElementById('current-apparent').textContent = `${apparent}°C`;
+        document.getElementById('current-humidity').textContent = `${humidity}%`;
+        document.getElementById('current-wind').textContent = `${windMs} m/s`;
+        document.getElementById('current-precip-prob').textContent = `${precipProb}%`;
+
+        if (daily.temperature_2m_max?.length > 0) {
+          document.getElementById('today-max-temp').textContent = `${Math.round(daily.temperature_2m_max[0])}°`;
+          document.getElementById('today-min-temp').textContent = `${Math.round(daily.temperature_2m_min[0])}°`;
+        }
+
+        const hh = String(jst.hour).padStart(2, '0');
+        const mm = String(jst.minute).padStart(2, '0');
+        document.getElementById('weather-updated-at').textContent = isFallback
+          ? `フォールバック表示 (${hh}:${mm})`
+          : `最終更新 ${hh}:${mm} JST`;
+
+        renderTsukubaAdvice(temp, windMs, precipProb, weatherInfo);
+
+        // 時間ごとの天気（今後12時間）
+        const hourlyContainer = document.getElementById('hourly-forecast-container');
+        if (hourlyContainer) {
+          hourlyContainer.innerHTML = '';
+          const sliceEnd = Math.min(currentHourIdx + 12, hourly.time.length);
+          for (let i = currentHourIdx; i < sliceEnd; i++) {
+            const timeStr = hourly.time[i];
+            const hrNum = parseInt(timeStr.split('T')[1].split(':')[0], 10);
+            const hInfo = parseWmoCode(hourly.weather_code[i]);
+            const hTemp = Math.round(hourly.temperature_2m[i]);
+            const hProb = hourly.precipitation_probability[i] ?? 0;
+            const hWind = kmhToMs(hourly.wind_speed_10m[i]);
+            const isNow = i === currentHourIdx;
+
+            const card = document.createElement('div');
+            card.className = `snap-start shrink-0 w-24 rounded-2xl p-3 flex flex-col items-center gap-1.5 border transition-colors ${
+              isNow
+                ? 'bg-indigo-50 dark:bg-indigo-950/60 border-indigo-200 dark:border-indigo-700'
+                : 'bg-slate-50 dark:bg-slate-800/60 border-slate-100 dark:border-slate-700/50'
+            }`;
+            card.innerHTML = `
+              <span class="text-xs font-bold ${isNow ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-500 dark:text-slate-400'}">
+                ${isNow ? '現在' : `${hrNum}時`}
+              </span>
+              <span class="text-2xl my-0.5" title="${hInfo.text}">${hInfo.icon}</span>
+              <span class="text-base font-extrabold tabular-nums text-slate-800 dark:text-slate-100">${hTemp}°</span>
+              <span class="text-[11px] font-semibold text-sky-600 dark:text-sky-400 tabular-nums">💧${hProb}%</span>
+              <span class="text-[10px] font-medium text-slate-400 dark:text-slate-500 tabular-nums">💨${hWind}m/s</span>
+            `;
+            hourlyContainer.appendChild(card);
+          }
+        }
+
+        // 週間天気予報（7日間）
+        const dailyContainer = document.getElementById('daily-forecast-container');
+        if (dailyContainer && daily.time) {
+          dailyContainer.innerHTML = '';
+          const weekMin = Math.min(...daily.temperature_2m_min);
+          const weekMax = Math.max(...daily.temperature_2m_max);
+          const tempSpan = Math.max(weekMax - weekMin, 1);
+          const dowNames = ['日', '月', '火', '水', '木', '金', '土'];
+
+          for (let i = 0; i < Math.min(7, daily.time.length); i++) {
+            const dateStr = daily.time[i];
+            const [y, m, d] = dateStr.split('-').map(Number);
+            const dateObj = new Date(Date.UTC(y, m - 1, d));
+            const dow = dateObj.getUTCDay();
+            const label = i === 0 ? '今日' : i === 1 ? '明日' : `${m}/${d}(${dowNames[dow]})`;
+            const isWeekendDay = dow === 0 || dow === 6;
+
+            const dInfo = parseWmoCode(daily.weather_code[i]);
+            const dMin = Math.round(daily.temperature_2m_min[i]);
+            const dMax = Math.round(daily.temperature_2m_max[i]);
+            const dProb = daily.precipitation_probability_max[i] ?? 0;
+
+            const leftPct = ((daily.temperature_2m_min[i] - weekMin) / tempSpan) * 100;
+            const widthPct = Math.max(((daily.temperature_2m_max[i] - daily.temperature_2m_min[i]) / tempSpan) * 100, 12);
+
+            const row = document.createElement('div');
+            row.className = 'py-3 flex items-center justify-between gap-2 sm:gap-4 text-xs sm:text-sm';
+            row.innerHTML = `
+              <div class="w-20 sm:w-24 font-bold shrink-0 ${
+                i === 0
+                  ? 'text-indigo-600 dark:text-indigo-400'
+                  : isWeekendDay
+                  ? dow === 0 ? 'text-rose-500 dark:text-rose-400' : 'text-sky-600 dark:text-sky-400'
+                  : 'text-slate-700 dark:text-slate-200'
+              }">${label}</div>
+              <div class="flex items-center gap-2 min-w-[96px] sm:min-w-[130px]">
+                <span class="text-xl">${dInfo.icon}</span>
+                <span class="text-xs text-slate-600 dark:text-slate-300 font-medium truncate">${dInfo.text}</span>
+              </div>
+              <div class="w-12 text-right font-semibold text-sky-600 dark:text-sky-400 tabular-nums shrink-0">
+                💧${dProb}%
+              </div>
+              <div class="flex items-center gap-2 flex-1 max-w-[180px] justify-end">
+                <span class="w-8 text-right font-bold text-sky-500 dark:text-sky-400 tabular-nums">${dMin}°</span>
+                <div class="hidden sm:block flex-1 h-2 bg-slate-100 dark:bg-slate-800 rounded-full relative overflow-hidden">
+                  <div class="absolute top-0 bottom-0 rounded-full bg-gradient-to-r from-sky-400 via-amber-400 to-rose-500" style="left: ${leftPct}%; width: ${widthPct}%;"></div>
+                </div>
+                <span class="w-8 text-right font-bold text-rose-500 dark:text-rose-400 tabular-nums">${dMax}°</span>
+              </div>
+            `;
+            dailyContainer.appendChild(row);
+          }
+        }
+      }
+
+      /**
+       * Open-Meteo APIから天気データを取得する
+       */
+      async function fetchWeather(showFeedback = false) {
+        try {
+          const response = await fetch(OPEN_METEO_URL, { cache: 'no-store' });
+          if (!response.ok) {
+            throw new Error(`HTTP error: ${response.status}`);
+          }
+          const data = await response.json();
+          if (!data || !data.current || !data.hourly || !data.daily) {
+            throw new Error('Invalid weather payload');
+          }
+          renderWeather(data, false);
+          if (showFeedback) {
+            showToast('天気と混雑データを最新に更新しました', 'success');
+          }
+        } catch (error) {
+          console.error('Weather fetch failed:', error);
+          const fallbackData = buildFallbackWeatherData();
+          renderWeather(fallbackData, true);
+          if (showFeedback) {
+            showToast('天気APIの取得に失敗したため参考データを表示しています', 'warning');
+          }
+        }
+      }
+
+      // =========================================================
+      // 6. セクション2：ココス テクノパーク桜店の混雑度＆投票
+      // =========================================================
+
+      function createInitialSampleReports() {
+        const now = Date.now();
+        return [
+          { id: 'sample-1', level: 'normal', timestamp: now - 14 * 60 * 1000, isSample: true },
+          { id: 'sample-2', level: 'crowded', timestamp: now - 42 * 60 * 1000, isSample: true },
+          { id: 'sample-3', level: 'empty', timestamp: now - 95 * 60 * 1000, isSample: true }
+        ];
+      }
+
+      function loadReports() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY_REPORTS);
+          if (!raw) {
+            const initial = createInitialSampleReports();
+            localStorage.setItem(STORAGE_KEY_REPORTS, JSON.stringify(initial));
+            return initial;
+          }
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed) || parsed.length === 0) {
+            return createInitialSampleReports();
+          }
+          return parsed;
+        } catch (e) {
+          return createInitialSampleReports();
+        }
+      }
+
+      function saveReports(reports) {
+        try {
+          localStorage.setItem(STORAGE_KEY_REPORTS, JSON.stringify(reports.slice(0, 30)));
+        } catch (e) {
+          // ignore
+        }
+      }
+
+      /**
+       * 混雑度（0-100%）に応じた4段階ステータス情報を返す
+       */
+      function getCrowdLevelMeta(percent) {
+        if (percent < 35) {
+          return {
+            label: '空いてる',
+            emoji: '🟢',
+            waitTime: 'ほぼなし（0分）',
+            workEase: '◎ 快適（電源席狙い目）',
+            desc: '席にかなり余裕があります。課題やPC作業、友人とのゆったりランチ・お茶にも最適なタイミングです。',
+            badgeClass: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300',
+            barClass: 'bg-emerald-500',
+            chartBarClass: 'bg-emerald-400 dark:bg-emerald-500'
+          };
+        }
+        if (percent < 60) {
+          return {
+            label: 'やや混雑',
+            emoji: '🟡',
+            waitTime: '0〜5分程度',
+            workEase: '○ まずまず作業OK',
+            desc: 'ほどよく席が埋まっていますが、待たずに案内されやすい状況です。グループ利用や課題組も見られます。',
+            badgeClass: 'bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-300',
+            barClass: 'bg-amber-400',
+            chartBarClass: 'bg-amber-400 dark:bg-amber-500'
+          };
+        }
+        if (percent < 80) {
+          return {
+            label: '混雑',
+            emoji: '🟠',
+            waitTime: '10〜20分程度',
+            workEase: '△ 長居は控えめに',
+            desc: '食事ピーク帯で賑わっています。4人以上のグループや電源席は少し待ち時間が発生する可能性があります。',
+            badgeClass: 'bg-orange-100 text-orange-800 dark:bg-orange-900/60 dark:text-orange-300',
+            barClass: 'bg-orange-500',
+            chartBarClass: 'bg-orange-500 dark:bg-orange-500'
+          };
+        }
+        return {
+          label: '激混み',
+          emoji: '🔴',
+          waitTime: '20〜35分以上',
+          workEase: '× 食事優先・作業不向き',
+          desc: '満席に近いピーク時間帯です。入店まで待つ可能性が高いため、少し時間をずらすかGoogleマップで実測確認がおすすめです。',
+          badgeClass: 'bg-rose-100 text-rose-800 dark:bg-rose-900/60 dark:text-rose-300',
+          barClass: 'bg-rose-500',
+          chartBarClass: 'bg-rose-500 dark:bg-rose-500'
+        };
+      }
+
+      function calculateCurrentCrowd() {
+        const jst = getJSTNow();
+        const model = jst.isWeekend ? CROWD_MODEL_WEEKEND : CROWD_MODEL_WEEKDAY;
+
+        const effectiveHour = jst.hour === 0 ? 24 : jst.hour;
+        const isClosed = effectiveHour >= 1 && effectiveHour <= 6;
+
+        let basePercent = isClosed ? 5 : (model[effectiveHour] ?? 40);
+
+        if (!isClosed && effectiveHour < 24) {
+          const nextPercent = model[effectiveHour + 1] ?? basePercent;
+          const ratio = jst.minute / 60;
+          basePercent = Math.round(basePercent + (nextPercent - basePercent) * ratio);
+        }
+
+        const reports = loadReports();
+        const nowTs = Date.now();
+        const recentReports = reports.filter((r) => nowTs - r.timestamp <= 60 * 60 * 1000);
+
+        let finalPercent = basePercent;
+        let blendNote = isClosed ? '営業時間外（7:00〜24:00目安）' : '時間帯モデル基準';
+
+        if (!isClosed && recentReports.length > 0) {
+          const voteToPct = { empty: 20, normal: 52, crowded: 86 };
+          const avgVote =
+            recentReports.reduce((sum, r) => sum + (voteToPct[r.level] ?? 50), 0) / recentReports.length;
+          finalPercent = Math.round(basePercent * 0.65 + avgVote * 0.35);
+          blendNote = `モデル＋直近報告${recentReports.length}件を反映`;
+        }
+
+        return {
+          percent: Math.max(0, Math.min(100, finalPercent)),
+          isWeekend: jst.isWeekend,
+          isClosed,
+          effectiveHour,
+          blendNote
+        };
+      }
+
+      function renderCurrentCrowd() {
+        const info = calculateCurrentCrowd();
+        const meta = getCrowdLevelMeta(info.percent);
+
+        document.getElementById('cocos-day-type-pill').textContent = info.isWeekend ? '土日祝モデル' : '平日モデル';
+        const badgeEl = document.getElementById('cocos-status-badge');
+        badgeEl.className = `inline-flex items-center gap-2 px-4 py-2 rounded-2xl text-lg sm:text-xl font-extrabold ${
+          info.isClosed
+            ? 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
+            : meta.badgeClass
+        }`;
+        badgeEl.innerHTML = info.isClosed
+          ? '<span>🌙</span><span>営業時間外</span>'
+          : `<span>${meta.emoji}</span><span>${meta.label}</span>`;
+
+        document.getElementById('cocos-percent').textContent = info.isClosed ? '0' : String(info.percent);
+        document.getElementById('cocos-blend-note').textContent = info.blendNote;
+
+        const gaugeBar = document.getElementById('cocos-gauge-bar');
+        gaugeBar.className = `h-full rounded-full transition-all duration-700 ease-out ${
+          info.isClosed ? 'bg-slate-400' : meta.barClass
+        }`;
+        gaugeBar.style.width = `${info.isClosed ? 0 : info.percent}%`;
+
+        document.getElementById('cocos-wait-time').textContent = info.isClosed ? '開店待ち（7:00〜）' : meta.waitTime;
+        document.getElementById('cocos-work-ease').textContent = info.isClosed ? '—' : meta.workEase;
+        document.getElementById('cocos-status-desc').textContent = info.isClosed
+          ? '現在は深夜・早朝の営業時間外（目安：7:00〜24:00）です。右のグラフから日中の混雑傾向をチェックできます。'
+          : meta.desc;
+      }
+
+      function renderCrowdChart() {
+        const jst = getJSTNow();
+        const currentEffectiveHour = jst.hour === 0 ? 24 : jst.hour;
+        const isTodayMatchingTab =
+          (selectedChartType === 'weekend' && jst.isWeekend) ||
+          (selectedChartType === 'weekday' && !jst.isWeekend);
+
+        const model = selectedChartType === 'weekend' ? CROWD_MODEL_WEEKEND : CROWD_MODEL_WEEKDAY;
+
+        const tabWeekday = document.getElementById('tab-weekday');
+        const tabWeekend = document.getElementById('tab-weekend');
+        const activeTabClass = 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm';
+        const inactiveTabClass = 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200';
+
+        tabWeekday.className = `px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+          selectedChartType === 'weekday' ? activeTabClass : inactiveTabClass
+        }`;
+        tabWeekend.className = `px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+          selectedChartType === 'weekend' ? activeTabClass : inactiveTabClass
+        }`;
+
+        const barsContainer = document.getElementById('crowd-chart-bars');
+        barsContainer.innerHTML = '';
+
+        const updateInspector = (hr, pct) => {
+          const m = getCrowdLevelMeta(pct);
+          const timeLabel = hr === 24 ? '24時台（深夜）' : `${hr}時台`;
+          document.getElementById('inspector-time').textContent =
+            `${selectedChartType === 'weekend' ? '土日祝' : '平日'} ${timeLabel}`;
+          document.getElementById('inspector-detail').textContent =
+            `${m.emoji} ${m.label}（目安 ${pct}% / ${m.waitTime}）`;
+        };
+
+        const defaultInspectHour = CHART_HOURS.includes(currentEffectiveHour) ? currentEffectiveHour : 19;
+        updateInspector(defaultInspectHour, model[defaultInspectHour]);
+
+        CHART_HOURS.forEach((hr) => {
+          const pct = model[hr];
+          const meta = getCrowdLevelMeta(pct);
+          const isCurrentHour = isTodayMatchingTab && hr === currentEffectiveHour;
+
+          const col = document.createElement('button');
+          col.type = 'button';
+          col.className = 'group relative flex flex-col items-center justify-end h-full focus:outline-none cursor-pointer';
+          col.setAttribute('aria-label', `${hr}時台の混雑予想 ${pct}%`);
+
+          const currentBadge = isCurrentHour
+            ? '<span class="absolute -top-5 text-[9px] font-extrabold text-indigo-600 dark:text-indigo-400 whitespace-nowrap">現在</span>'
+            : '';
+
+          col.innerHTML = `
+            ${currentBadge}
+            <div
+              class="w-full rounded-t-md sm:rounded-t-lg transition-all duration-300 group-hover:opacity-85 ${meta.chartBarClass} ${
+                isCurrentHour ? 'ring-2 ring-indigo-600 dark:ring-indigo-400 ring-offset-2 ring-offset-white dark:ring-offset-slate-900' : ''
+              }"
+              style="height: ${Math.max(pct, 8)}%;"
+            ></div>
+          `;
+
+          col.addEventListener('mouseenter', () => updateInspector(hr, pct));
+          col.addEventListener('click', () => updateInspector(hr, pct));
+          barsContainer.appendChild(col);
+        });
+      }
+
+      function formatRelativeTime(timestamp) {
+        const diffSec = Math.max(0, Math.floor((Date.now() - timestamp) / 1000));
+        if (diffSec < 60) return 'たった今';
+        const diffMin = Math.floor(diffSec / 60);
+        if (diffMin < 60) return `${diffMin}分前`;
+        const diffHr = Math.floor(diffMin / 60);
+        if (diffHr < 24) return `${diffHr}時間前`;
+        return `${Math.floor(diffHr / 24)}日前`;
+      }
+
+      function formatJstHm(timestamp) {
+        return new Intl.DateTimeFormat('ja-JP', {
+          timeZone: 'Asia/Tokyo',
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false
+        }).format(new Date(timestamp));
+      }
+
+      function renderReportLogs() {
+        const reports = loadReports();
+        const listEl = document.getElementById('report-log-list');
+        const countEl = document.getElementById('report-count-badge');
+        if (!listEl) return;
+
+        if (countEl) countEl.textContent = `${reports.length}件`;
+
+        const levelMeta = {
+          empty: {
+            label: '空いてる',
+            emoji: '🟢',
+            pill: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300',
+            comment: '席に余裕あり・すぐ座れそう'
+          },
+          normal: {
+            label: '普通',
+            emoji: '🟡',
+            pill: 'bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-300',
+            comment: '半分〜7割ほど埋まっている印象'
+          },
+          crowded: {
+            label: '混んでる',
+            emoji: '🔴',
+            pill: 'bg-rose-100 text-rose-800 dark:bg-rose-900/60 dark:text-rose-300',
+            comment: 'ほぼ満席・待ち組あり'
+          }
+        };
+
+        listEl.innerHTML = '';
+        reports.slice(0, 12).forEach((rep) => {
+          const m = levelMeta[rep.level] || levelMeta.normal;
+          const item = document.createElement('div');
+          item.className = 'flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700/50 text-xs';
+          item.innerHTML = `
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl font-bold shrink-0 ${m.pill}">
+                <span>${m.emoji}</span><span>${m.label}</span>
+              </span>
+              <span class="text-slate-600 dark:text-slate-300 truncate">${m.comment}</span>
+            </div>
+            <div class="text-right shrink-0 text-[11px] text-slate-400 dark:text-slate-500 tabular-nums">
+              <span class="font-semibold text-slate-600 dark:text-slate-300">${formatRelativeTime(rep.timestamp)}</span>
+              <span class="ml-1">(${formatJstHm(rep.timestamp)})</span>
+            </div>
+          `;
+          listEl.appendChild(item);
+        });
+      }
+
+      function handleVote(level) {
+        const reports = loadReports();
+        const newReport = {
+          id: `user-${Date.now()}`,
+          level,
+          timestamp: Date.now(),
+          isSample: false
+        };
+        reports.unshift(newReport);
+        saveReports(reports);
+
+        renderReportLogs();
+        renderCurrentCrowd();
+
+        const labels = { empty: '「空いてる」', normal: '「普通」', crowded: '「混んでる」' };
+        showToast(`${labels[level] || ''} をシェアしました！`, 'success');
+      }
+
+      // =========================================================
+      // 7. メインアプリ初期化
+      // =========================================================
+      function initMainApp() {
+        // 時計スタート
+        updateClock();
+        setInterval(updateClock, 1000);
+
+        // ダークモード切替ボタン
+        document.getElementById('theme-toggle-mobile')?.addEventListener('click', toggleDarkMode);
+        document.getElementById('theme-toggle-desktop')?.addEventListener('click', toggleDarkMode);
+
+        // 再施錠（ロック）ボタン（ヘッダー＆フッター）
+        document.querySelectorAll('[data-action="relock"]').forEach((btn) => {
+          btn.addEventListener('click', relockApp);
+        });
+
+        // 手動更新ボタン
+        const refreshBtn = document.getElementById('refresh-btn');
+        const refreshIcon = document.getElementById('refresh-icon');
+        refreshBtn?.addEventListener('click', async () => {
+          refreshIcon?.classList.add('animate-spin');
+          await fetchWeather(true);
+          renderCurrentCrowd();
+          renderCrowdChart();
+          renderReportLogs();
+          setTimeout(() => refreshIcon?.classList.remove('animate-spin'), 450);
+        });
+
+        // グラフタブ初期化
+        const jst = getJSTNow();
+        selectedChartType = jst.isWeekend ? 'weekend' : 'weekday';
+
+        document.getElementById('tab-weekday')?.addEventListener('click', () => {
+          selectedChartType = 'weekday';
+          renderCrowdChart();
+        });
+        document.getElementById('tab-weekend')?.addEventListener('click', () => {
+          selectedChartType = 'weekend';
+          renderCrowdChart();
+        });
+
+        // 投票ボタンイベント
+        document.querySelectorAll('.vote-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const level = btn.getAttribute('data-vote');
+            if (level) handleVote(level);
+          });
+        });
+
+        // 初回データ描画
+        fetchWeather(false);
+        renderCurrentCrowd();
+        renderCrowdChart();
+        renderReportLogs();
+
+        // 1分ごとに混雑度と報告の相対時刻を更新
+        setInterval(() => {
+          renderCurrentCrowd();
+          renderCrowdChart();
+          renderReportLogs();
+        }, 60 * 1000);
+      }
+
+      // エントリーポイント
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initLockScreen);
+      } else {
+        initLockScreen();
+      }
+    })();
+  </script>
+</body>
+</html>
